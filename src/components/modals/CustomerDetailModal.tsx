@@ -220,6 +220,7 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
   const [expandedLoanId, setExpandedLoanId] = useState<string | null>(null);
   const [mobileActiveSection, setMobileActiveSection] =
     useState<CustomerDetailSection>(null);
+  const [profileCollapsed, setProfileCollapsed] = useState(false);
   const [customerAvatarPath, setCustomerAvatarPath] = useState<string | null>(null);
   const [customerAvatarUpdatedAt, setCustomerAvatarUpdatedAt] =
     useState<string | null>(null);
@@ -390,6 +391,19 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
     return buildAvatarPublicUrl(customerAvatarPath, customerAvatarUpdatedAt);
   }, [customerAvatarPath, customerAvatarUpdatedAt]);
 
+  useEffect(() => {
+    if (
+      profileCollapsed ||
+      typeof window === "undefined" ||
+      !window.matchMedia("(min-width: 1024px)").matches
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => setProfileCollapsed(true), 2800);
+    return () => window.clearTimeout(timer);
+  }, [customer.id, profileCollapsed]);
+
   const navigateToSection = (section: CustomerDetailSection) => {
     setMobileActiveSection((currentSection) =>
       currentSection === section ? null : section,
@@ -453,35 +467,76 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
 
         <div
           ref={mainScrollContainerRef}
-          className="relative z-10 mt-2 sm:mt-4 flex-1 min-h-0 px-2 sm:px-0 overflow-y-auto lg:overflow-hidden"
-          style={{ paddingBottom: "calc(7rem + env(safe-area-inset-bottom))" }}
+          className="relative z-10 mt-2 sm:mt-4 flex-1 min-h-0 px-2 pb-28 sm:px-0 md:pb-4 overflow-y-auto lg:overflow-hidden"
         >
-          <div className="min-h-0 lg:h-full flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-6 lg:overflow-hidden">
-            <aside className="w-full lg:w-[24rem] xl:w-[28rem] lg:shrink-0 lg:min-h-0 lg:h-full">
+          <div className="min-h-0 lg:h-full flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-3 lg:overflow-hidden">
+            <aside
+              className={`w-full lg:shrink-0 lg:min-h-0 lg:h-full transition-[width] duration-500 ease-out ${profileCollapsed ? "lg:w-24" : "lg:w-[22rem]"}`}
+            >
               <motion.div
-                className="lg:h-full lg:overflow-y-auto lg:pr-1 space-y-3 sm:space-y-4 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 dark:scrollbar-thumb-slate-600 dark:scrollbar-track-slate-800"
+                className="lg:h-full lg:overflow-y-auto lg:pr-1 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 dark:scrollbar-thumb-slate-600 dark:scrollbar-track-slate-800"
                 variants={panelRevealVariants}
                 initial="hidden"
                 animate="visible"
               >
-                <motion.div variants={panelChildVariants}>
-                <CustomerDetailHeader
-                  customer={customer}
-                  summaryTotals={summaryTotals}
-                  interestCharged={interestCharged}
-                  isExporting={isExporting}
-                  onExport={handleIndividualExport}
-                  avatarImageUrl={customerAvatarUrl}
-                  onClose={onClose}
-                  panelMode
-                />
-                </motion.div>
+                <div className={profileCollapsed ? "lg:hidden" : ""}>
+                  <motion.div variants={panelChildVariants}>
+                    <CustomerDetailHeader
+                      customer={customer}
+                      summaryTotals={summaryTotals}
+                      interestCharged={interestCharged}
+                      isExporting={isExporting}
+                      onExport={handleIndividualExport}
+                      avatarImageUrl={customerAvatarUrl}
+                      onClose={onClose}
+                      panelMode
+                    />
+                  </motion.div>
+                </div>
+                <div className={`${profileCollapsed ? "hidden lg:flex" : "hidden"} h-full min-h-0 flex-col items-center gap-3 overflow-y-auto rounded-2xl border border-gray-200 bg-white/90 px-2 py-3 shadow-sm dark:border-dark-border dark:bg-dark-card`}>
+                  <button
+                    type="button"
+                    onClick={() => setProfileCollapsed(false)}
+                    aria-label={`Expand ${customer.name} profile`}
+                    title={`${customer.name} · Expand profile`}
+                    className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 text-sm font-bold text-white ring-2 ring-indigo-200 transition hover:ring-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  >
+                    {customerAvatarUrl ? (
+                      <img src={customerAvatarUrl} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      (customer.name || "CU").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase()
+                    )}
+                  </button>
+                  <span className="line-clamp-3 w-full whitespace-normal break-words [overflow-wrap:anywhere] text-center text-[11px] font-semibold leading-tight text-slate-700 dark:text-slate-200" title={customer.name}>
+                    {customer.name}
+                  </span>
+                  <div className="w-full space-y-2 border-t border-gray-200 pt-3 dark:border-dark-border">
+                    {[
+                      { label: "Loan", value: summaryTotals.totalLoan, color: "text-emerald-600 dark:text-emerald-400" },
+                      { label: "Subscription", value: summaryTotals.totalSubscription, color: "text-cyan-600 dark:text-cyan-400" },
+                      { label: "Net", value: summaryTotals.netTotal, color: "text-indigo-600 dark:text-indigo-400" },
+                    ].map((item) => (
+                      <div key={item.label} className="rounded-lg bg-slate-100/80 px-1.5 py-2 text-center dark:bg-slate-800/80" title={`${item.label}: ${formatCurrency(item.value)}`}>
+                        <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{item.label}</span>
+                        <span className={`mt-0.5 block break-words text-[10px] font-bold leading-tight ${item.color}`}>{formatCurrency(item.value)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close customer details"
+                    className="mt-auto flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-700 dark:hover:text-white"
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
               </motion.div>
             </aside>
 
             <motion.section
               ref={mobileSectionsScrollRef}
-              className="flex-1 min-h-0 h-full pb-6 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 dark:scrollbar-thumb-slate-600 dark:scrollbar-track-slate-800"
+              className="flex-1 min-h-0 h-full pb-2 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 dark:scrollbar-thumb-slate-600 dark:scrollbar-track-slate-800"
               variants={panelRevealVariants}
               initial="hidden"
               animate="visible"

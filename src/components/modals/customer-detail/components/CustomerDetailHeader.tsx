@@ -91,7 +91,7 @@ const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
             </motion.div>
             <div className="min-w-0 flex-1">
               <div className={`${panelMode ? "flex flex-col items-center gap-2" : "flex items-center gap-2 flex-wrap"}`}>
-                <h2 className={`${panelMode ? "text-2xl sm:text-3xl" : "text-lg sm:text-2xl md:text-3xl"} font-bold dark:text-dark-text truncate`}>
+                <h2 className={`${panelMode ? "w-full whitespace-normal break-words [overflow-wrap:anywhere] text-2xl leading-tight sm:text-3xl" : "text-lg sm:text-2xl md:text-3xl truncate"} font-bold dark:text-dark-text`}>
                   {customer.name}
                 </h2>
                 {isRetired && (

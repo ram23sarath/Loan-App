@@ -111,3 +111,58 @@ Example: To use a different email domain:
 ```javascript
 const email = `${customer.phone}@example.com`; // Change from customer.local
 ```
+
+## UI Smoke Test
+
+`ui-smoke-test.js` opens the app in Chromium, signs in through the login screen,
+and checks that the main pages load. It records failed checks, browser errors,
+screenshots, and a JSON report under `artifacts/ui-smoke/`.
+
+### Setup
+
+Install the browser once:
+
+```sh
+npx playwright install chromium
+```
+
+Set credentials for a dedicated admin test account:
+
+```powershell
+$env:SMOKE_TEST_EMAIL = "your-test-login"
+$env:SMOKE_TEST_PASSWORD = "your-test-password"
+```
+
+Start the app in another terminal with `npm run dev`, then run the read-only
+route sweep:
+
+```sh
+npm run smoke:ui
+```
+
+Use `SMOKE_BASE_URL` to target another app URL (defaults to
+`http://127.0.0.1:5173`). `SMOKE_ROUNDS` repeats the page sweep from 1 to 10
+times (defaults to 1).
+
+### Submit dummy records
+
+Writes are off by default. To create a tagged test customer and submit a loan,
+installment, and subscription through the UI, set the write flag and pass
+`--write`:
+
+```powershell
+$env:SMOKE_TEST_ALLOW_WRITES = "YES"
+npm run smoke:ui -- --write
+```
+
+The script leaves these records in the database so successful persistence can
+be checked in the app. The report lists the generated customer name and phone
+so an admin can find it in Customers and move its records to Trash after the
+run. Customer onboarding may also provision a Supabase Auth user; check that
+separately when cleaning the test project. Use a dedicated test project/account.
+If either the app URL or the `VITE_SUPABASE_URL` backend is hosted, also set
+`SMOKE_TEST_ALLOW_REMOTE_WRITES=YES`; this prevents an accidental write run
+against a hosted database.
+
+The script exits nonzero if any required check fails. Check the JSON report and
+failure screenshots in `artifacts/ui-smoke/` for details.

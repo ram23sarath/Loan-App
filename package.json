@@ -12,7 +12,8 @@
     "verify-users": "node scripts/verify-all-users.js",
     "create-users": "node scripts/create-users-from-customers.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "smoke:ui": "node scripts/ui-smoke-test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.44.4",
@@ -39,6 +40,7 @@
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.22",
     "jsdom": "^28.1.0",
+    "playwright": "1.57.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.17",
     "typescript": "~5.8.2",

@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+artifacts/ui-smoke/
 
 # Editor directories and files
 .vscode/*

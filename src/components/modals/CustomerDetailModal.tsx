@@ -221,6 +221,7 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
   const [mobileActiveSection, setMobileActiveSection] =
     useState<CustomerDetailSection>(null);
   const [profileCollapsed, setProfileCollapsed] = useState(false);
+  const [profileHovered, setProfileHovered] = useState(false);
   const [customerAvatarPath, setCustomerAvatarPath] = useState<string | null>(null);
   const [customerAvatarUpdatedAt, setCustomerAvatarUpdatedAt] =
     useState<string | null>(null);
@@ -394,6 +395,7 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
   useEffect(() => {
     if (
       profileCollapsed ||
+      profileHovered ||
       typeof window === "undefined" ||
       !window.matchMedia("(min-width: 1024px)").matches
     ) {
@@ -402,7 +404,7 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
 
     const timer = window.setTimeout(() => setProfileCollapsed(true), 2800);
     return () => window.clearTimeout(timer);
-  }, [customer.id, profileCollapsed]);
+  }, [customer.id, profileCollapsed, profileHovered]);
 
   const navigateToSection = (section: CustomerDetailSection) => {
     setMobileActiveSection((currentSection) =>
@@ -471,6 +473,11 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
         >
           <div className="min-h-0 lg:h-full flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-3 lg:overflow-hidden">
             <aside
+              onMouseEnter={() => {
+                setProfileHovered(true);
+                if (profileCollapsed) setProfileCollapsed(false);
+              }}
+              onMouseLeave={() => setProfileHovered(false)}
               className={`w-full lg:shrink-0 lg:min-h-0 lg:h-full transition-[width] duration-500 ease-out ${profileCollapsed ? "lg:w-24" : "lg:w-[22rem]"}`}
             >
               <motion.div
